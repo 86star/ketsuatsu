@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>血圧記録アプリ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fef5f5 0%, #fce7f3 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 24px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .heart-icon {
+            color: #ef4444;
+            font-size: 36px;
+        }
+
+        .download-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.3s;
+        }
+
+        .download-btn:hover {
+            background: #059669;
+        }
+
+        .input-section {
+            background: linear-gradient(135deg, #ef4444 0%, #ec4899 100%);
+            border-radius: 12px;
+            padding: 30px;
+            color: white;
+            margin-bottom: 24px;
+        }
+
+        .input-section h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            color: #1f2937;
+        }
+
+        .input-group input:focus {
+            outline: 2px solid white;
+        }
+
+        .add-btn {
+            width: 100%;
+            background: white;
+            color: #ef4444;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .add-btn:hover {
+            background: #f9fafb;
+        }
+
+        .average-section {
+            background: #eff6ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .average-section h3 {
+            font-size: 16px;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .average-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .average-count {
+            font-size: 14px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .records-section h2 {
+            font-size: 24px;
+            color: #1f2937;
+            margin-bottom: 16px;
+        }
+
+        .record-item {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 12px;
+            transition: box-shadow 0.3s;
+        }
+
+        .record-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .record-values {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .blood-pressure {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .unit {
+            color: #6b7280;
+            font-size: 16px;
+        }
+
+        .category {
+            font-size: 14px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 6px;
+        }
+
+        .category-normal { color: #059669; background: #d1fae5; }
+        .category-normal-high { color: #2563eb; background: #dbeafe; }
+        .category-high { color: #d97706; background: #fef3c7; }
+        .category-hypertension1 { color: #ea580c; background: #fed7aa; }
+        .category-hypertension2 { color: #dc2626; background: #fee2e2; }
+        .category-hypertension3 { color: #991b1b; background: #fecaca; }
+
+        .pulse {
+            color: #4b5563;
+            font-size: 16px;
+        }
+
+        .note {
+            color: #4b5563;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .date {
+            color: #9ca3af;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .delete-btn:hover {
+            color: #dc2626;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            opacity: 0.3;
+            margin-bottom: 16px;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            font-size: 14px;
+            color: #4b5563;
+        }
+
+        .info-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .info-item {
+            margin-bottom: 6px;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .download-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1><span class="heart-icon">❤️</span>血圧記録アプリ</h1>
+                <button class="download-btn" id="downloadBtn" style="display: none;">
+                    <span>⬇️</span>CSVダウンロード
+                </button>
+            </div>
+
+            <div class="input-section">
+                <h2>➕ 新しい記録を追加</h2>
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label>収縮期血圧 (mmHg)</label>
+                        <input type="number" id="systolic" placeholder="120">
+                    </div>
+                    <div class="input-group">
+                        <label>拡張期血圧 (mmHg)</label>
+                        <input type="number" id="diastolic" placeholder="80">
+                    </div>
+                    <div class="input-group">
+                        <label>脈拍 (拍/分) - 任意</label>
+                        <input type="number" id="pulse" placeholder="70">
+                    </div>
+                </div>
+                <div class="input-group" style="margin-bottom: 16px;">
+                    <label>メモ (任意)</label>
+                    <input type="text" id="note" placeholder="運動後、朝食前など">
+                </div>
+                <button class="add-btn" id="addBtn">記録を追加</button>
+            </div>
+
+            <div class="average-section" id="averageSection" style="display: none;">
+                <h3>📈 平均値</h3>
+                <div class="average-value" id="averageValue"></div>
+                <div class="average-count" id="averageCount"></div>
+            </div>
+
+            <div class="records-section">
+                <h2>📅 記録履歴</h2>
+                <div id="recordsList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">❤️</div>
+                        <p>まだ記録がありません</p>
+                        <p style="font-size: 14px; margin-top: 8px;">上のフォームから血圧を記録してください</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h3>血圧の分類（日本高血圧学会）</h3>
+            <div class="info-item"><span class="category category-normal">正常血圧</span> 120未満 かつ 80未満</div>
+            <div class="info-item"><span class="category category-normal-high">正常高値</span> 120-129 かつ 80-84</div>
+            <div class="info-item"><span class="category category-high">高値血圧</span> 130-139 または 85-89</div>
+            <div class="info-item"><span class="category category-hypertension1">Ⅰ度高血圧</span> 140-159 または 90-99</div>
+            <div class="info-item"><span class="category category-hypertension2">Ⅱ度高血圧</span> 160-179 または 100-109</div>
+            <div class="info-item"><span class="category category-hypertension3">Ⅲ度高血圧</span> 180以上 または 110以上</div>
+        </div>
+    </div>
+
+    <script>
+        let records = [];
+
+        // ローカルストレージから読み込み
+        function loadRecords() {
+            const saved = localStorage.getItem('bloodPressureRecords');
+            if (saved) {
+                records = JSON.parse(saved);
+                renderRecords();
+            }
+        }
+
+        // ローカルストレージに保存
+        function saveRecords() {
+            localStorage.setItem('bloodPressureRecords', JSON.stringify(records));
+        }
+
+        // 血圧分類を取得
+        function getCategory(systolic, diastolic) {
+            if (systolic < 120 && diastolic < 80) return { text: '正常', className: 'category-normal' };
+            if (systolic < 130 && diastolic < 85) return { text: '正常高値', className: 'category-normal-high' };
+            if (systolic < 140 || diastolic < 90) return { text: '高値', className: 'category-high' };
+            if (systolic < 160 || diastolic < 100) return { text: 'Ⅰ度高血圧', className: 'category-hypertension1' };
+            if (systolic < 180 || diastolic < 110) return { text: 'Ⅱ度高血圧', className: 'category-hypertension2' };
+            return { text: 'Ⅲ度高血圧', className: 'category-hypertension3' };
+        }
+
+        // 平均値を計算
+        function calculateAverage() {
+            if (records.length === 0) return null;
+            const avgSys = Math.round(records.reduce((sum, r) => sum + r.systolic, 0) / records.length);
+            const avgDia = Math.round(records.reduce((sum, r) => sum + r.diastolic, 0) / records.length);
+            return { systolic: avgSys, diastolic: avgDia };
+        }
+
+        // 記録を追加
+        function addRecord() {
+            const systolic = document.getElementById('systolic').value;
+            const diastolic = document.getElementById('diastolic').value;
+            const pulse = document.getElementById('pulse').value;
+            const note = document.getElementById('note').value;
+
+            if (!systolic || !diastolic) {
+                alert('収縮期血圧と拡張期血圧を入力してください');
+                return;
+            }
+
+            const newRecord = {
+                id: Date.now(),
+                systolic: parseInt(systolic),
+                diastolic: parseInt(diastolic),
+                pulse: pulse ? parseInt(pulse) : null,
+                note: note,
+                date: new Date().toLocaleString('ja-JP')
+            };
+
+            records.unshift(newRecord);
+            saveRecords();
+            renderRecords();
+
+            // フォームをクリア
+            document.getElementById('systolic').value = '';
+            document.getElementById('diastolic').value = '';
+            document.getElementById('pulse').value = '';
+            document.getElementById('note').value = '';
+        }
+
+        // 記録を削除
+        function deleteRecord(id) {
+            records = records.filter(r => r.id !== id);
+            saveRecords();
+            renderRecords();
+        }
+
+        // 記録を表示
+        function renderRecords() {
+            const recordsList = document.getElementById('recordsList');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const averageSection = document.getElementById('averageSection');
+
+            if (records.length === 0) {
+                recordsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">❤️</div>
+                        <p>まだ記録がありません</p>
+                        <p style="font-size: 14px; margin-top: 8px;">上のフォームから血圧を記録してください</p>
+                    </div>
+                `;
+                downloadBtn.style.display = 'none';
+                averageSection.style.display = 'none';
+                return;
+            }
+
+            downloadBtn.style.display = 'flex';
+            averageSection.style.display = 'block';
+
+            // 平均値を表示
+            const average = calculateAverage();
+            document.getElementById('averageValue').textContent = `${average.systolic} / ${average.diastolic} mmHg`;
+            document.getElementById('averageCount').textContent = `全${records.length}件の記録`;
+
+            // 記録リストを表示
+            recordsList.innerHTML = records.map(record => {
+                const category = getCategory(record.systolic, record.diastolic);
+                return `
+                    <div class="record-item">
+                        <div class="record-header">
+                            <div style="flex: 1;">
+                                <div class="record-values">
+                                    <span class="blood-pressure">${record.systolic} / ${record.diastolic}</span>
+                                    <span class="unit">mmHg</span>
+                                    <span class="category ${category.className}">${category.text}</span>
+                                </div>
+                                ${record.pulse ? `<div class="pulse">脈拍: ${record.pulse} 拍/分</div>` : ''}
+                                ${record.note ? `<div class="note">📝 ${record.note}</div>` : ''}
+                                <div class="date">${record.date}</div>
+                            </div>
+                            <button class="delete-btn" onclick="deleteRecord(${record.id})">削除</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // CSVダウンロード
+        function downloadCSV() {
+            if (records.length === 0) {
+                alert('ダウンロードする記録がありません');
+                return;
+            }
+
+            const headers = ['日時', '収縮期血圧(mmHg)', '拡張期血圧(mmHg)', '脈拍(拍/分)', 'メモ'];
+            const csvData = records.map(r => [
+                r.date,
+                r.systolic,
+                r.diastolic,
+                r.pulse || '',
+                r.note || ''
+            ]);
+
+            const csvContent = [headers, ...csvData]
+                .map(row => row.map(cell => `"${cell}"`).join(','))
+                .join('\n');
+
+            const bom = '\uFEFF';
+            const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            const date = new Date().toISOString().split('T')[0];
+            link.setAttribute('href', url);
+            link.setAttribute('download', `血圧記録_${date}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // イベントリスナー
+        document.getElementById('addBtn').addEventListener('click', addRecord);
+        document.getElementById('downloadBtn').addEventListener('click', downloadCSV);
+
+        // Enterキーで追加
+        ['systolic', 'diastolic', 'pulse', 'note'].forEach(id => {
+            document.getElementById(id).addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') addRecord();
+            });
+        });
+
+        // 初期読み込み
+        loadRecords();
+    </script>
+</body>
+</html>
